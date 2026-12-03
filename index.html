@@ -23,9 +23,9 @@ textarea{min-height:110px;resize:vertical}input:focus,textarea:focus{outline:2px
 <div id="form"><h1>Tell us about the problem</h1><p class="mu">Fill in the details below and add a few photos or a short video if you can. Tap <b>Submit</b> and your enquiry goes straight to our team so we can quote quickly.</p>
 <div class="card">
 <label for="cn">Your name *</label><input id="cn" autocomplete="name">
-<label for="cp">Mobile *</label><input id="cp" type="tel" autocomplete="tel">
-<label for="ce">Email (so we can reply)</label><input id="ce" type="email" autocomplete="email">
-<label for="ca">Address or suburb</label><input id="ca" autocomplete="street-address">
+<label for="cp">Mobile *</label><input id="cp" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 0412 345 678">
+<label for="ce">Email *</label><input id="ce" type="email" inputmode="email" autocomplete="email" placeholder="e.g. name@example.com">
+<label for="ca">Suburb *</label><input id="ca" autocomplete="address-level2" placeholder="e.g. Parramatta">
 
 <label for="ci">What is the problem? *</label><textarea id="ci" placeholder="For example: water leak under the kitchen sink, started yesterday"></textarea>
 <label>How urgent is it?</label><div class="urg" id="urg"></div>
@@ -37,7 +37,7 @@ textarea{min-height:110px;resize:vertical}input:focus,textarea:focus{outline:2px
 <button class="btn p" id="sb" type="button">✅ Submit</button><div id="msg"></div>
 </div></div>
 <script>
-const EM='info@sydneyshine.com.au',WA='61423219328',BIZ='Sydney Shine Property Services',$=s=>document.querySelector(s),files=[];let urgency='Not urgent';
+const APP='https://pradip8627.github.io/app/',EM='info@sydneyshine.com.au',WA='61423219328',BIZ='Sydney Shine Property Services',$=s=>document.querySelector(s),files=[];let urgency='Not urgent';
 const U=[['Urgent, as soon as possible','Urgent – as soon as possible','#d62828'],['This week','This week','#ee7a00'],['Within 2 weeks','Within 2 weeks','#1a6fd4'],['Not urgent','Not urgent','#1e9a4b']];
 $('#urg').innerHTML=U.map((u,i)=>'<button type="button" class="'+(i==3?'on':'')+'" style="--uc:'+u[2]+'" data-v="'+u[0]+'">'+u[1]+'</button>').join('');
 $('#urg').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#urg button').forEach(x=>x.classList.toggle('on',x===b));urgency=b.dataset.v};
@@ -52,15 +52,23 @@ $('#fi').onchange=async e=>{for(const f of e.target.files){const im=f.type.start
  files.push(im?await shrink(f):f)}e.target.value='';thumbs()};
 function thumbs(){$('#cth').innerHTML=files.map((f,i)=>'<div>'+(f.type.startsWith('image/')?'<img src="'+URL.createObjectURL(f)+'" alt="">':'🎥 Video')+'<button type="button" aria-label="Remove" data-i="'+i+'">✕</button></div>').join('')}
 $('#cth').onclick=e=>{const b=e.target.closest('button');if(!b)return;files.splice(+b.dataset.i,1);thumbs()};
-const g=id=>$('#'+id).value.trim();
-function text(){const L=['New enquiry for '+BIZ,'','Name: '+g('cn'),'Mobile: '+g('cp')];if(g('ce'))L.push('Email: '+g('ce'));if(g('ca'))L.push('Address: '+g('ca'));if(mpSel().length)L.push('Interested in: '+mpSel().join(', '));L.push('Urgency: '+urgency,'','Details: '+g('ci'));return L.join('\n')}
+const g=id=>id==='ca'?cleanSub($('#ca').value):$('#'+id).value.trim();
+function cleanSub(v){return String(v||'').replace(/(^|\s)\d{4}(?=\s|$)/g,' ').replace(/\s+/g,' ').replace(/[,\-\s]+$/,'').trim()}
+function validPhone(v){let d=String(v||'').replace(/[\s\-().]/g,'');if(!/^\+?\d+$/.test(d))return false;d=d.replace(/^\+/,'');if(d.startsWith('61'))d='0'+d.slice(2);return /^04\d{8}$/.test(d)||/^0[2378]\d{8}$/.test(d)}
+function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v||'').trim())}
+function text(){const L=['New enquiry for '+BIZ,'','Name: '+g('cn'),'Mobile: '+g('cp')];L.push('Email: '+g('ce'),'Suburb: '+g('ca'));if(mpSel().length)L.push('Interested in: '+mpSel().join(', '));L.push('Urgency: '+urgency,'','Details: '+g('ci'));return L.join('\n')}
 function fallback(){const t=text();$('#msg').innerHTML='<div class="card"><b>We could not send it automatically</b><p class="mu">Please send your message with WhatsApp or email instead, then add your photos in the chat.</p><div class="grid"><a class="btn p" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent(t)+'">💬 Send on WhatsApp</a><a class="btn" href="mailto:'+EM+'?subject='+encodeURIComponent('Enquiry for '+BIZ)+'&body='+encodeURIComponent(t)+'">✉️ Send by email</a></div></div>'}
 $('#sb').onclick=async()=>{if($('#hp').value)return;note('');
- if(!g('cn')||!g('cp')||!g('ci')){note('Please add your name, mobile and details of what you need.',1);return}
+ if(!g('cn')){note('Please enter your name.',1);$('#cn').focus();return}
+ if(!validPhone(g('cp'))){note('Please enter a valid Australian phone number, for example 0412 345 678.',1);$('#cp').focus();return}
+ if(!validEmail(g('ce'))){note('Please enter a valid email address, for example name@example.com.',1);$('#ce').focus();return}
+ if(!cleanSub(g('ca'))){note('Please enter your suburb.',1);$('#ca').focus();return}
+ if(!g('ci')){note('Please tell us what you need.',1);$('#ci').focus();return}
  const b=$('#sb');b.disabled=true;b.textContent='Sending…';
- const fd=new FormData();fd.append('name',g('cn'));fd.append('mobile',g('cp'));if(g('ce'))fd.append('email',g('ce'));if(g('ca'))fd.append('address',g('ca'));
+ const fd=new FormData();fd.append('name',g('cn'));fd.append('mobile',g('cp'));fd.append('email',g('ce'));fd.append('suburb',g('ca'));
  if(mpSel().length)fd.append('interested_in',mpSel().join(', '));fd.append('urgency',urgency);fd.append('details',g('ci'));
  fd.append('_subject','New enquiry – '+g('cn')+' ('+urgency+')');fd.append('_template','table');fd.append('_captcha','false');
+ if(APP){const q=k=>encodeURIComponent(k);fd.append('Create_quote_in_app',APP+'#newquote?n='+q(g('cn'))+'&p='+q(g('cp').replace(/[^\d+]/g,''))+'&e='+q(g('ce'))+'&s='+q(g('ca'))+'&u='+q(urgency)+'&d='+q(g('ci').slice(0,300)))}
  files.forEach(f=>fd.append('attachment',f,f.name||'file'));
  try{const r=await fetch('https://formsubmit.co/ajax/'+EM,{method:'POST',body:fd,headers:{Accept:'application/json'}});const j=await r.json().catch(()=>({}));
   if(r.ok&&(j.success===true||j.success==='true')){$('#form').innerHTML='<div class="card" style="text-align:center;padding:24px"><div style="font-size:42px">✅</div><h1>Thank you</h1><p class="mu">We have received your enquiry and will be in touch shortly.</p></div>';return}
