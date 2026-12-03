@@ -35,7 +35,7 @@ textarea{min-height:110px;resize:vertical}input:focus,textarea:focus{outline:2px
 <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 </div>
 <button class="btn p" id="sb" type="button">✅ Submit</button><div id="msg"></div>
-<div class="card" style="text-align:center"><b>Prefer to contact us directly?</b><div class="grid" style="margin-top:8px"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/61423219328">💬 WhatsApp 0423219328</a><a class="btn" href="mailto:info@sydneyshine.com.au">✉️ info@sydneyshine.com.au</a></div></div></div></div>
+</div></div>
 <script>
 const EM='info@sydneyshine.com.au',WA='61423219328',BIZ='Sydney Shine Property Services',$=s=>document.querySelector(s),files=[];let urgency='Not urgent';
 const U=[['Urgent, as soon as possible','Urgent – as soon as possible','#d62828'],['This week','This week','#ee7a00'],['Within 2 weeks','Within 2 weeks','#1a6fd4'],['Not urgent','Not urgent','#1e9a4b']];
@@ -65,4 +65,5 @@ $('#sb').onclick=async()=>{if($('#hp').value)return;note('');
  try{const r=await fetch('https://formsubmit.co/ajax/'+EM,{method:'POST',body:fd,headers:{Accept:'application/json'}});const j=await r.json().catch(()=>({}));
   if(r.ok&&(j.success===true||j.success==='true')){$('#form').innerHTML='<div class="card" style="text-align:center;padding:24px"><div style="font-size:42px">✅</div><h1>Thank you</h1><p class="mu">We have received your enquiry and will be in touch shortly.</p></div>';return}
   throw new Error('x')}catch(e){b.disabled=false;b.textContent='✅ Submit';note('Sorry, that did not go through.',1);fallback()}};
+try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));if(window.caches)caches.keys().then(k=>k.forEach(x=>caches.delete(x)))}catch(e){}
 </script></body></html>
