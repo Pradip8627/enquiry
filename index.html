@@ -37,7 +37,7 @@ textarea{min-height:110px;resize:vertical}input:focus,textarea:focus{outline:2px
 <button class="btn p" id="sb" type="button">✅ Submit</button><div id="msg"></div>
 </div></div>
 <script>
-const APP='https://pradip8627.github.io/app/',EM='info@sydneyshine.com.au',WA='61423219328',BIZ='Sydney Shine Property Services',$=s=>document.querySelector(s),files=[];let urgency='Not urgent';
+const APP='https://app.sydneyshine.com.au/',EM='info@sydneyshine.com.au',WA='61423219328',BIZ='Sydney Shine Property Services',$=s=>document.querySelector(s),files=[];let urgency='Not urgent';
 const U=[['Urgent, as soon as possible','Urgent – as soon as possible','#d62828'],['This week','This week','#ee7a00'],['Within 2 weeks','Within 2 weeks','#1a6fd4'],['Not urgent','Not urgent','#1e9a4b']];
 $('#urg').innerHTML=U.map((u,i)=>'<button type="button" class="'+(i==3?'on':'')+'" style="--uc:'+u[2]+'" data-v="'+u[0]+'">'+u[1]+'</button>').join('');
 $('#urg').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#urg button').forEach(x=>x.classList.toggle('on',x===b));urgency=b.dataset.v};
