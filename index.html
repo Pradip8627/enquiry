@@ -90,16 +90,18 @@ $('#sb').onclick=async()=>{if($('#hp').value)return;note('');
  const b=$('#sb');b.disabled=true;b.textContent='Sending…';
  const fd=new FormData();fd.append('name',g('cn'));fd.append('mobile',g('cp'));fd.append('email',g('ce'));fd.append('suburb',g('ca'));
  if(mpSel().length)fd.append('interested_in',mpSel().join(', '));if(bud())fd.append('budget',bud());fd.append('urgency',urgency);fd.append('details',g('ci'));
- if(files.length)fd.append('photos_and_video','Attached in a second email: '+files.length+' file(s)');
+ if(files.length)fd.append('photos_and_video',files.length+' file(s) attached to this email');
  fd.append('_subject','New enquiry – '+g('cn')+' ('+urgency+')');fd.append('_template','table');fd.append('_captcha','false');
  if(APP){const q=k=>encodeURIComponent(k);fd.append('Create_quote_in_app',APP+'#newquote?n='+q(g('cn'))+'&p='+q(g('cp').replace(/[^\d+]/g,''))+'&e='+q(g('ce'))+'&s='+q(g('ca'))+'&u='+q(urgency)+'&b='+q(bud())+'&d='+q(g('ci').slice(0,300)))}
+ if(files.length){
+  files.forEach(f=>fd.append('attachment',f,f.name||'file'));b.textContent='Sending photos…';note('Sending your enquiry and photos, please keep this page open…');
+  try{await postNative(fd,90000);done();return}catch(e0){
+   const f1=new FormData();fd.forEach((v,k)=>{if(k!=='attachment'&&k!=='photos_and_video')f1.append(k,v)});f1.append('photos_and_video','Photos did not upload. Ask the customer to send them on WhatsApp.');
+   try{await w3post(f1);done(photoHelp());return}catch(e1){b.disabled=false;b.textContent='✅ Submit';note('Sorry, that did not go through. Please check your connection and try again.',1);fallback('Photos: '+(e0&&e0.message||e0)+' | Main: '+(e1&&(e1.srv||e1.message)||e1));return}}
+ }
  let r1='',r2='';
  try{await w3post(fd)}catch(e1){r1=e1&&(e1.srv||e1.message||String(e1));
   try{await postRetry(fd,25000)}catch(e2){r2=e2&&(e2.srv||e2.message||String(e2));b.disabled=false;b.textContent='✅ Submit';note('Sorry, that did not go through. Please check your connection and try again.',1);fallback('Main: '+r1+' | Backup: '+r2);return}}
- if(!files.length){done();return}
- b.textContent='Sending photos…';note('Your enquiry is in. Sending your photos, please keep this page open…');
- const f2=new FormData();f2.append('name',g('cn'));f2.append('mobile',g('cp'));f2.append('suburb',g('ca'));f2.append('_subject','Photos from '+g('cn')+' – '+g('cp'));f2.append('_template','table');f2.append('_captcha','false');
- files.forEach(f=>f2.append('attachment',f,f.name||'file'));
- try{await postNative(f2,60000);done(photoHelp(1))}catch(e){done(photoHelp())}};
+ done()};
 try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));if(window.caches)caches.keys().then(k=>k.forEach(x=>caches.delete(x)))}catch(e){}
 </script></body></html>
