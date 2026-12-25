@@ -26,6 +26,7 @@ textarea{min-height:110px;resize:vertical}input:focus,textarea:focus,select:focu
 <label for="cp">Mobile *</label><input id="cp" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 0412 345 678">
 <label for="ce">Email *</label><input id="ce" type="email" inputmode="email" autocomplete="email" placeholder="e.g. name@example.com">
 <label for="ca">Suburb *</label><input id="ca" autocomplete="address-level2" placeholder="e.g. Parramatta">
+<label for="cpc">Postcode * <span class="mu" style="font-weight:400">(we service Greater Sydney)</span></label><input id="cpc" inputmode="numeric" maxlength="4" autocomplete="postal-code" placeholder="e.g. 2150"><p class="vh" id="cpcm"></p>
 
 <label for="ci">What is the problem? *</label><textarea id="ci" placeholder="For example: water leak under the kitchen sink, started yesterday"></textarea>
 <label>How urgent is it?</label><div class="urg" id="urg"></div>
@@ -54,7 +55,10 @@ $('#fi').onchange=async e=>{for(const f of e.target.files){const im=f.type.start
  files.push(im?await shrink(f):f)}e.target.value='';thumbs()};
 function thumbs(){$('#cth').innerHTML=files.map((f,i)=>'<div>'+(f.type.startsWith('image/')?'<img src="'+URL.createObjectURL(f)+'" alt="">':'🎥 Video')+'<button type="button" aria-label="Remove" data-i="'+i+'">✕</button></div>').join('')}
 $('#cth').onclick=e=>{const b=e.target.closest('button');if(!b)return;files.splice(+b.dataset.i,1);thumbs()};
-const g=id=>id==='ca'?cleanSub($('#ca').value):$('#'+id).value.trim();
+var AREA_RANGES=[[2000,2234],[2555,2574],[2745,2770]];
+function inSyd(p){p=+p;return AREA_RANGES.some(function(r){return p>=r[0]&&p<=r[1]})}
+var AREA_MSG='Sorry, we only service Greater Sydney at the moment, so we cannot help with that postcode. Thank you for thinking of us.';
+const g=id=>id==='ca'?(cleanSub($('#ca').value)+' '+$('#cpc').value.trim()).trim():$('#'+id).value.trim();
 function cleanSub(v){return String(v||'').replace(/(^|\s)\d{4}(?=\s|$)/g,' ').replace(/\s+/g,' ').replace(/[,\-\s]+$/,'').trim()}
 function validPhone(v){let d=String(v||'').replace(/[\s\-().]/g,'');if(!/^\+?\d+$/.test(d))return false;d=d.replace(/^\+/,'');if(d.startsWith('61'))d='0'+d.slice(2);return /^04\d{8}$/.test(d)||/^0[2378]\d{8}$/.test(d)}
 function bud(){const v=$('#cb').value;if(v!=='custom')return v;const a=+$('#cb1').value||0,b=+$('#cb2').value||0,m=n=>'$'+n.toLocaleString('en-AU');return a&&b?m(a)+' – '+m(b):a?'From '+m(a):b?'Up to '+m(b):''}
@@ -81,11 +85,14 @@ async function postRetry(fd,ms){try{return await post(fd,ms)}catch(e){if(e&&e.sr
 function photoHelp(sent){const n=g('cn'),sub=g('ca'),ref=n+(sub?', '+sub:''),wa='https://wa.me/'+WA+'?text='+encodeURIComponent('Photos for my enquiry – '+ref),em='mailto:'+EM+'?subject='+encodeURIComponent('Photos for my enquiry – '+ref)+'&body='+encodeURIComponent('Hi, here are the photos or video for my enquiry.\n\nName: '+n+'\nMobile: '+g('cp')+'\nSuburb: '+sub+'\n\n(Please attach your photos or video to this email.)');
  return '<p class="mu">'+(sent?'Your photos have been sent. If you like, you can also send them on WhatsApp so we are sure to get them.':'Your photos did not upload here. Please send them by WhatsApp or email and we will take a look.')+'</p><div class="pb"><a class="btn p" target="_blank" rel="noopener" href="'+wa+'"><span>💬</span> WhatsApp</a><a class="btn" href="'+em+'"><span>✉️</span> Email</a></div>'}
 function done(extra){$('#form').innerHTML='<div class="card" style="text-align:center;padding:24px"><div style="font-size:42px">✅</div><h1>Thank you</h1><p class="mu">We have received your enquiry and will be in touch shortly.</p>'+(extra||'')+'</div>'}
+$('#cpc').addEventListener('input',function(){var v=this.value.trim(),m=$('#cpcm');if(/^\d{4}$/.test(v)&&!inSyd(v)){m.className='vh bad';m.textContent=AREA_MSG}else{m.className='vh';m.textContent=''}});
 $('#sb').onclick=async()=>{if($('#hp').value)return;note('');
  if(!g('cn')){note('Please enter your name.',1);$('#cn').focus();return}
  if(!validPhone(g('cp'))){note('Please enter a valid Australian phone number, for example 0412 345 678.',1);$('#cp').focus();return}
  if(!validEmail(g('ce'))){note('Please enter a valid email address, for example name@example.com.',1);$('#ce').focus();return}
- if(!cleanSub(g('ca'))){note('Please enter your suburb.',1);$('#ca').focus();return}
+ if(!cleanSub($('#ca').value)){note('Please enter your suburb.',1);$('#ca').focus();return}
+ if(!/^\d{4}$/.test($('#cpc').value.trim())){note('Please enter your 4-digit postcode.',1);$('#cpc').focus();return}
+ if(!inSyd($('#cpc').value.trim())){note(AREA_MSG,1);$('#cpc').focus();return}
  if(!g('ci')){note('Please tell us what you need.',1);$('#ci').focus();return}
  const b=$('#sb');b.disabled=true;b.textContent='Sending…';
  const fd=new FormData();fd.append('name',g('cn'));fd.append('mobile',g('cp'));fd.append('email',g('ce'));fd.append('suburb',g('ca'));
